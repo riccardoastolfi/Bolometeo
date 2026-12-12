@@ -1035,3 +1035,63 @@ aside.closed button {
     transition: none;
   }
 }
+.raster {
+  position: absolute;
+  inset: 0;
+}
+.gps-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 3px solid white;
+  background: #167fff;
+  box-shadow:
+    0 0 0 10px #298fff48,
+    0 1px 9px #0e234f99;
+}
+#map,
+.fallback {
+  isolation: isolate;
+}
+.gps-button.located {
+  color: #77caff;
+}
+.gps-button[aria-busy="true"] svg {
+  animation: locating 0.7s ease infinite alternate;
+}
+@keyframes locating {
+  to {
+    opacity: 0.3;
+  }
+}
+.gps-notice {
+  position: absolute;
+  bottom: calc(var(--bottom) + 68px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(390px, 85vw);
+  background: #10213af7;
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 12px 15px;
+}
+.gps-notice button {
+  min-width: 28px;
+  min-height: 28px;
+}
+@media (max-width: 600px) {
+  .gps-notice {
+    bottom: calc(var(--bottom) + 100px);
+  }
+}

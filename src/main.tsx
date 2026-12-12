@@ -1,3 +1,4 @@
+import { locate, type Fix } from "./lib/location";
 import { Install } from "./components/Install";
 import { Radar } from "./components/Radar";
 import { useEffect, useRef, useState, useMemo } from "react";
@@ -177,7 +178,45 @@ function App() {
     map.layer(values, spec?.[2], spec?.[3]);
     if (values.length) flatten(true);
   }, [map, d, grid, spatial, layer]);
-  function go(k: number, p?: number[]) {
+  const [fix, setFix] = useState<Fix>();
+  const [locating, setLocating] = useState(false);
+  const [notice, message] = useState("");
+  useEffect(() => {
+    if (!notice || locating) return;
+    const id = setTimeout(() => message(""), 7500);
+    return () => clearTimeout(id);
+  }, [notice, locating]);
+  useEffect(() => {
+    map?.position(fix);
+    if (!fix) return;
+    const id = setTimeout(() => setFix(undefined), 300000);
+    return () => clearTimeout(id);
+  }, [fix, map]);
+  async function gps() {
+    if (locating) return;
+    setLocating(true);
+    message("Ricerca della posizione…");
+    try {
+      const pos = await locate();
+      go(pos.zone, [pos.x, pos.z], true);
+      setFix(pos);
+      message(
+        "Posizione rilevata · precisione circa " +
+          pos.accuracy +
+          " m. Meteo di zona · " +
+          areas[pos.zone][0],
+      );
+    } catch (error) {
+      setFix(undefined);
+      message(
+        error instanceof Error ? error.message : "Posizione non disponibile.",
+      );
+    } finally {
+      setLocating(false);
+    }
+  }
+  function go(k: number, p?: number[], isGPS = false) {
+    if (!isGPS && failed) setFix(undefined);
     select(k);
     overlay("");
     open("");
@@ -186,7 +225,7 @@ function App() {
     flatten(false);
     const [, a, b] = areas[k];
     const [x, z] = p || (k === 0 ? [0, 0] : xy(a, b));
-    map?.go(x, z);
+    map?.go(x, z, isGPS);
   }
   if (!row || !v || !d || !sun || !series || data.area !== area)
     return (
@@ -227,19 +266,42 @@ function App() {
       <div id="map" ref={box} className={pins && !hidden ? "" : "nopins"} />
       {failed && (
         <div className="fallback">
-          <img src="./bologna.png" alt="Bologna 2D" />
-          {areas.map(([n, a, b], k) => (
-            <button
-              key={k}
-              style={{
-                left: ((b - 11.23) / 0.2) * 100 + "%",
-                top: ((44.57 - a) / 0.14) * 100 + "%",
-              }}
-              onClick={() => go(k)}
-            >
-              {n}
-            </button>
-          ))}
+          <div
+            className="raster"
+            style={
+              fix
+                ? {
+                    transform:
+                      "translate(" +
+                      (50 - (fix.lon - 11.23) * 500) +
+                      "%," +
+                      (50 - ((44.57 - fix.lat) * 100) / 0.14) +
+                      "%)",
+                  }
+                : undefined
+            }
+          >
+            <img src="./bologna.png" alt="Bologna 2D" />
+            {areas.map(([n, a, b], k) => (
+              <button
+                key={k}
+                style={{
+                  left: ((b - 11.23) / 0.2) * 100 + "%",
+                  top: ((44.57 - a) / 0.14) * 100 + "%",
+                }}
+                onClick={() => go(k)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+          {fix && (
+            <span
+              className="gps-dot"
+              role="img"
+              aria-label="Posizione rilevata"
+            />
+          )}
         </div>
       )}
       <Particles v={v} bearing={bearing} wind={layer === "wind"} />
@@ -388,43 +450,64 @@ function App() {
               />
             )}
           </aside>
-          {!failed && (
-            <div className="controls">
+          {notice && (
+            <div className="glass gps-notice" role="status">
+              {notice}
               <button
-                className="glass compass"
-                title="Orienta a nord"
-                onClick={() => map?.north()}
+                aria-label="Chiudi messaggio posizione"
+                onClick={() => message("")}
               >
-                <Navigation
-                  fill="#fa7564"
-                  style={{
-                    transform: "rotate(var(--north,80deg))",
-                  }}
-                />
+                <X />
               </button>
-              <div className="glass zoom">
-                <button aria-label="Avvicina" onClick={() => map?.zoom(0.72)}>
-                  <Plus />
+            </div>
+          )}
+          <div className="controls">
+            {!failed && (
+              <>
+                <button
+                  className="glass compass"
+                  title="Orienta a nord"
+                  onClick={() => map?.north()}
+                >
+                  <Navigation
+                    fill="#fa7564"
+                    style={{
+                      transform: "rotate(var(--north,80deg))",
+                    }}
+                  />
                 </button>
-                <button aria-label="Allontana" onClick={() => map?.zoom(1.38)}>
-                  <Minus />
-                </button>
-              </div>
-              <button
-                className="glass"
-                aria-label="Centra zona"
-                onClick={() => go(area)}
-              >
-                <LocateFixed />
-              </button>
+                <div className="glass zoom">
+                  <button aria-label="Avvicina" onClick={() => map?.zoom(0.72)}>
+                    <Plus />
+                  </button>
+                  <button
+                    aria-label="Allontana"
+                    onClick={() => map?.zoom(1.38)}
+                  >
+                    <Minus />
+                  </button>
+                </div>
+              </>
+            )}
+            <button
+              className={"glass gps-button" + (fix ? " located" : "")}
+              aria-label="La mia posizione"
+              title="La mia posizione"
+              disabled={locating || (!failed && !map)}
+              aria-busy={locating}
+              onClick={gps}
+            >
+              <LocateFixed />
+            </button>
+            {!failed && (
               <button
                 className="glass"
                 onClick={() => flatten(map?.toggle() || false)}
               >
                 {flat ? "3D" : "2D"}
               </button>
-            </div>
-          )}
+            )}
+          </div>
           {spec && (
             <button
               className="legend glass"
@@ -623,6 +706,16 @@ function App() {
                       }}
                     >
                       Grafica leggera <b>{lite ? "Sì" : "No"}</b>
+                    </button>
+                    <button
+                      className="option"
+                      onClick={() => {
+                        go(area);
+                        setFix(undefined);
+                        message("");
+                      }}
+                    >
+                      Ricentra la zona e rimuovi il punto GPS
                     </button>
                     <button className="option" onClick={() => labels(!pins)}>
                       Luoghi sulla mappa <b>{pins ? "Sì" : "No"}</b>

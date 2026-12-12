@@ -46,6 +46,8 @@ Per MET Norway impostare CONTACT a un URL pubblico del progetto con informazioni
 
 ## Uso
 
+Il mirino “La mia posizione” richiede una singola lettura della posizione del dispositivo. Il punto blu resta per cinque minuti. Per aggiornare la posizione tocca di nuovo il mirino. Il meteo è quello della zona più vicina. Le coordinate precise restano in memoria nel browser. Il caricamento dei tasselli cartografici e dei file meteo può indicare la zona approssimativa al servizio di hosting.
+
 Su Android, apri il sito principale in Chrome. Il primo avvio propone l’installazione. Se Chrome non fornisce il pulsante nativo, segui la guida nel riquadro. “Più tardi” sospende l’invito per sette giorni. Puoi riaprirlo dalle impostazioni. GitHub Actions controlla osservazioni e radar ogni 15 minuti, salvo ritardi del servizio.
 
 

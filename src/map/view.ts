@@ -157,6 +157,14 @@ export async function view(
     btn.onclick = () => select(a, b);
     return { btn, pos: new T.Vector3(a, height(a, b) + h, b) };
   });
+  const dot = document.createElement("span");
+  dot.className = "gps-dot";
+  dot.setAttribute("role", "img");
+  dot.setAttribute("aria-label", "Posizione rilevata");
+  dot.hidden = true;
+  container.append(dot);
+  let locationPoint: T.Vector3 | undefined;
+  let focusHeight = 33;
   function draw(t: number) {
     if (dead) return;
     requestAnimationFrame(draw);
@@ -175,14 +183,14 @@ export async function view(
       dz = Math.cos(angle);
     camera.position.set(
       x + dist * dx * Math.cos(pitch),
-      y + dist * Math.sin(pitch) + 33,
+      y + dist * Math.sin(pitch) + focusHeight,
       z - dist * dz * Math.cos(pitch),
     );
     camera.position.y = Math.max(
       camera.position.y,
       height(camera.position.x, camera.position.z) + 25,
     );
-    camera.lookAt(x, y + 33, z);
+    camera.lookAt(x, y + focusHeight, z);
     camera.updateMatrixWorld();
     dome.position.copy(camera.position);
     uniform.time.value = t * 0.000012;
@@ -197,6 +205,17 @@ export async function view(
     fog.density = density * Math.min(1, 580 / dist);
     for (const m of loaded.values()) m.visible = !high;
     const used: number[][] = [];
+    if (locationPoint) {
+      const p = locationPoint.clone().project(camera);
+      dot.hidden = p.z < 0 || p.z > 1 || Math.abs(p.x) > 1 || Math.abs(p.y) > 1;
+      if (!dot.hidden) {
+        const a = ((p.x + 1) * width) / 2,
+          b = ((1 - p.y) * heightPx) / 2;
+        dot.style.left = a + "px";
+        dot.style.top = b + "px";
+        used.push([a, b]);
+      }
+    } else dot.hidden = true;
     for (const { pos, btn } of points) {
       const p = pos.clone().project(camera),
         a = ((p.x + 1) * width) / 2,
@@ -494,12 +513,21 @@ export async function view(
       });
       dirty = true;
     },
-    go(a: number, b: number) {
+    position(fix?: { x: number; z: number }) {
+      locationPoint = fix
+        ? new T.Vector3(fix.x, height(fix.x, fix.z) + 1, fix.z)
+        : undefined;
+      dirty = true;
+    },
+    go(a: number, b: number, isGPS = false) {
+      focusHeight = isGPS ? 1 : 33;
+      heat = false;
+      next = 0;
       stop();
       x = a;
       z = b;
-      dist = 435;
-      pitch = 0.32;
+      dist = isGPS ? 365 : 435;
+      pitch = isGPS ? 0.95 : 0.32;
       dirty = true;
     },
     north() {
