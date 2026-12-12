@@ -1,0 +1,35 @@
+{
+  "name": "bolometeo",
+  "version": "1.0.0",
+  "description": "Gemello atmosferico 3D di Bologna",
+  "scripts": {
+    "test": "vitest run && python -m unittest discover tests",
+    "dev": "vite",
+    "build": "tsc && vite build --base=./ && node -e \"require('fs').copyFileSync('THIRD_PARTY_NOTICES.md','dist/THIRD_PARTY_NOTICES.md')\"",
+    "preview": "vite preview",
+    "browser": "node tests/check.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "suncalc": "^1.9.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/suncalc": "^1.9.2",
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  }
+}

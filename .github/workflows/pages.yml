@@ -1,0 +1,56 @@
+name: BOLOMETEO
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '12,42 * * * *'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            public/weather
+            .history
+          key: snapshots-v1-${{ github.run_id }}
+          restore-keys: snapshots-v1-
+      - run: npm ci
+      - name: Acquisizione
+        run: |
+          python scripts/weather.py observations alerts
+          python -m pip install h5py pyproj numpy && python scripts/radar.py || echo "::warning::Radar non aggiornato"
+          python scripts/refresh.py
+          node scripts/aggregate.ts
+          python scripts/verify.py daily
+      - run: npm test && npm run build
+      - uses: actions/cache/save@v4
+        with:
+          path: |
+            public/weather
+            .history
+          key: snapshots-v1-${{ github.run_id }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: deploy

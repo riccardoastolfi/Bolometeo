@@ -1,0 +1,18 @@
+export const layers: Record<string, [string, string, number, number]> = {
+  t: ["Temperatura", "°C", -5, 38],
+  feel: ["Percepita", "°C", -5, 38],
+  rain: ["Precipitazioni", "mm/h", 0, 10],
+  pop: ["Probabilità pioggia", "%", 0, 100],
+  wind: ["Vento", "km/h", 0, 60],
+  gust: ["Raffiche", "km/h", 0, 100],
+  rh: ["Umidità", "%", 0, 100],
+  pressure: ["Pressione", "hPa", 985, 1035],
+  cloud: ["Nuvolosità", "%", 0, 100],
+  vis: ["Visibilità", "m", 0, 20000],
+  uv: ["Indice UV", "", 0, 10],
+  european_aqi: ["Qualità dell’aria", "AQI UE", 0, 100],
+  pm2_5: ["PM2.5", "µg/m³", 0, 50],
+  pm10: ["PM10", "µg/m³", 0, 80],
+  nitrogen_dioxide: ["NO₂", "µg/m³", 0, 100],
+  grass_pollen: ["Graminacee", "grani/m³", 0, 100],
+};
