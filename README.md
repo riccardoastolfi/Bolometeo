@@ -46,8 +46,11 @@ Per MET Norway impostare CONTACT a un URL pubblico del progetto con informazioni
 
 ## Uso
 
+Su Android, apri il sito principale in Chrome. Il primo avvio propone l’installazione. Se Chrome non fornisce il pulsante nativo, segui la guida nel riquadro. “Più tardi” sospende l’invito per sette giorni. Puoi riaprirlo dalle impostazioni. GitHub Actions controlla osservazioni e radar ogni 15 minuti, salvo ritardi del servizio.
+
+
 - Seleziona Bologna per cercare un quartiere, un monumento o contrassegnare una zona preferita. Un clic sulla città associa il punto al centro di zona più vicino.
-- Trascina la mappa, usa la rotella e trascina con il pulsante destro per ruotare e inclinare. Sul telefono usa due dita. La bussola orienta a nord. La vista 2D usa la camera zenitale.
+- Trascina la mappa, usa la rotella e trascina con il pulsante destro per ruotare e inclinare. Sul telefono trascina con un dito o tocca due volte per ingrandire. Con due dita pizzica per lo zoom, ruota per orientarti e scorri in verticale per inclinare la vista. La bussola orienta a nord. La vista 2D usa la camera zenitale.
 - Scegli un giorno, scorri le ore, avvia la riproduzione o torna alle osservazioni con l'icona della cronologia. In Livelli trovi radar, allerte e grandezze atmosferiche. In Impostazioni puoi nascondere le etichette o ridurre la qualità.
 - In produzione il browser può installare la PWA via HTTPS. La cache permette di riaprire i file già visitati. Per le emergenze consultare [Allerta Meteo Emilia-Romagna](https://allertameteo.regione.emilia-romagna.it/).
 

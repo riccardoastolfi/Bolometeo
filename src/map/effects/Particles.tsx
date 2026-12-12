@@ -7,7 +7,7 @@ export function Particles({
 }: {
   v: RecordData;
   wind: boolean;
-  bearing: number;
+  bearing: { current: number };
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -27,10 +27,14 @@ export function Particles({
       frame = requestAnimationFrame(paint);
       if (t - prev < 30) return;
       prev = t;
-      const w = (canvas.width = innerWidth),
-        h = (canvas.height = innerHeight);
+      const w = innerWidth,
+        h = innerHeight;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      } else ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = snow ? "#fff" : "#c3e7ffaa";
-      const a = ((v.dir || 0) * Math.PI) / 180 + bearing;
+      const a = ((v.dir || 0) * Math.PI) / 180 + bearing.current;
       for (const p of pts) {
         const dx =
             Math.sin(a) * (v.wind || 0) * 0.24 +

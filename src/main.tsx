@@ -1,3 +1,4 @@
+import { Install } from "./components/Install";
 import { Radar } from "./components/Radar";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { createRoot } from "react-dom/client";
@@ -48,7 +49,7 @@ function App() {
   const box = useRef<HTMLDivElement>(null);
   const [map, ready] = useState<MapView>(),
     [failed, fail] = useState(false),
-    [bearing, rotate] = useState(0.96);
+    bearing = useRef(0.96);
   const [area, select] = useState(0),
     [data, setData] = useState<any>(),
     [error, err] = useState(false),
@@ -81,11 +82,20 @@ function App() {
           setIdx(undefined);
         }
       },
-      rotate,
+      (angle) => {
+        bearing.current = angle;
+        box.current?.parentElement?.style.setProperty(
+          "--north",
+          135 - (angle * 180) / Math.PI + "deg",
+        );
+      },
+      flatten,
     )
       .then((m) => {
-        if (active) ready(m);
-        else m.dispose();
+        if (active) {
+          quality(m.lite);
+          ready(m);
+        } else m.dispose();
       })
       .catch(() => fail(true));
     const mq = matchMedia("(max-width:849px)");
@@ -106,7 +116,10 @@ function App() {
   }, []);
   useEffect(() => {
     let active = true;
+    let checked = 0;
     function reload() {
+      if (document.hidden || Date.now() - checked < 60000) return;
+      checked = Date.now();
       collect(area)
         .then((r) => {
           if (active) {
@@ -120,8 +133,10 @@ function App() {
     }
     reload();
     const t = setInterval(reload, 900000);
+    document.addEventListener("visibilitychange", reload);
     return () => {
       active = false;
+      document.removeEventListener("visibilitychange", reload);
       clearInterval(t);
     };
   }, [area]);
@@ -245,6 +260,7 @@ function App() {
       {!hidden ? (
         <>
           <div className="shade" />
+          {!modal && <Install />}
           <header>
             <div className="brand">
               <svg width="37" height="36" viewBox="0 0 40 40">
@@ -382,8 +398,7 @@ function App() {
                 <Navigation
                   fill="#fa7564"
                   style={{
-                    transform:
-                      "rotate(" + (135 - (bearing * 180) / Math.PI) + "deg)",
+                    transform: "rotate(var(--north,80deg))",
                   }}
                 />
               </button>
@@ -599,6 +614,7 @@ function App() {
                   </>
                 ) : modal === settings ? (
                   <>
+                    <Install settings />
                     <button
                       className="option"
                       onClick={() => {
@@ -613,8 +629,11 @@ function App() {
                     </button>
                     <p>
                       Trascina per spostarti. Usa la rotella per lo zoom e il
-                      tasto destro per ruotare o inclinare la vista. Su schermo
-                      tattile usa due dita.
+                      tasto destro per ruotare o inclinare la vista. Sul
+                      telefono trascina con un dito e tocca due volte per
+                      avvicinarti. Con due dita allarga o stringi per lo zoom,
+                      ruota per cambiare direzione e scorri in verticale per
+                      inclinare la vista.
                     </p>
                     <p>
                       Alba {clock(sun.sunrise)} · Tramonto {clock(sun.sunset)} ·

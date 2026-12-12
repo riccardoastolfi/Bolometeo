@@ -6,7 +6,7 @@ La pipeline usa Python 3.12, curl e Node 24. In scripts/weather.py ogni connetto
 
 I file models0…15 contengono coppie [UTC, dizionario modelli]. In data/zones.json gli indici identificano nome, latitudine, longitudine e quota indicativa. arpa conserva le serie per stazione, ens le statistiche orarie, air e met le serie di confronto. radar contiene scansioni 121 × 121 e, se possibile, una velocità. Le chiavi mancanti sono ammesse. scripts/aggregate.ts chiama il motore TypeScript usato nel browser e genera fusion per il centro e grid per i livelli. scripts/verify.py salva in .history le sole previsioni future del centro e le misure di verifica, con ritenzione di circa 94 giorni.
 
-Il cron ai minuti 12 e 42 ricarica stazioni, radar e bollettino. refresh.py richiede almeno 6 ore tra modelli o richieste MET e 12 ore per ensemble e aria. Le metriche vengono ricontrollate a ogni passaggio. La cache Actions ripristina gli snapshot prima di acquisire nuovi dati. Un run fallito prima del deploy lascia la precedente pubblicazione. In assenza di cache si riparte dai file inclusi in Git. Le diverse scadenze riducono le chiamate anche se più visitatori aprono la pagina contemporaneamente.
+Il cron ai minuti 7, 22, 37 e 52 ricarica stazioni, radar e bollettino. refresh.py richiede almeno 6 ore tra modelli o richieste MET e 12 ore per ensemble e aria. Le metriche vengono ricontrollate a ogni passaggio. La cache Actions ripristina gli snapshot prima di acquisire nuovi dati. Un run fallito prima del deploy lascia la precedente pubblicazione. In assenza di cache si riparte dai file inclusi in Git. Le diverse scadenze riducono le chiamate anche se più visitatori aprono la pagina contemporaneamente.
 
 ## Interfaccia e rendering
 
