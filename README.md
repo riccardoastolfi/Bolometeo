@@ -1,5 +1,7 @@
 # BOLOMETEO
 
+[Apri BOLOMETEO](https://bolometeo.vercel.app/) · [Sito di riserva](https://riccardoastolfi.github.io/Bolometeo/)
+
 Gemello atmosferico sperimentale di Bologna. La città è costruita a partire da 54.720 volumi della Carta Tecnica Comunale con quota utilizzabile. I dati inclusi sono una fotografia datata. La data di acquisizione compare nell'interfaccia. Il progetto è destinato a usi non commerciali e non è un servizio di allertamento.
 
 ![Vista del centro di Bologna](docs/desktop.jpg)
@@ -15,6 +17,12 @@ npm run dev
 ```
 
 Per una prova statica eseguire `npm run build` e `npm run preview`. Aprire il link del server locale, anche per la PWA. L'apertura diretta del file HTML non supporta i caricamenti e il service worker. Con Chromium installato si può eseguire `URL=http://localhost:4173/ npm run browser`. La variabile CHROME permette di cambiare l'eseguibile.
+
+## Sito principale su Vercel
+
+Vercel compila il ramo main con Vite e Node 24. Il comando in vercel.json sposta gli snapshot inclusi nel repository in archivio per lasciare libero il percorso weather. Le richieste a quel percorso vengono inoltrate ai file pubblicati da GitHub Actions su GitHub Pages. I dati si aggiornano senza una nuova build Vercel. Il service worker conserva le ultime risposte disponibili per la consultazione offline.
+
+Per un fork, adattare gli indirizzi in vercel.json e in questo documento prima del deploy. Il sito Pages rimane autonomo.
 
 ## Pubblicazione su GitHub Pages
 
