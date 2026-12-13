@@ -46,7 +46,7 @@ self.addEventListener("fetch", (event) => {
         const res = await fetch(req);
         if (!res.ok) return old || res;
         if (
-          req.url.includes("/weather/") &&
+          (req.url.includes("/weather/") || req.url.includes("/api/live")) &&
           res.headers.get("content-type")?.includes("html")
         )
           return old || res;

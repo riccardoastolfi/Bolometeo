@@ -21,6 +21,7 @@ Per una prova statica eseguire `npm run build` e `npm run preview`. Aprire il li
 ## Sito principale su Vercel
 
 Vercel compila il ramo main con Vite e Node 24. Il comando in vercel.json sposta gli snapshot inclusi nel repository in archivio per lasciare libero il percorso weather. Le richieste a quel percorso vengono inoltrate ai file pubblicati da GitHub Actions su GitHub Pages. I dati si aggiornano senza una nuova build Vercel. Il service worker conserva le ultime risposte disponibili per la consultazione offline.
+Su *.vercel.app la funzione Python api/live controlla su richiesta le fonti scadute. Scadenze indicative in minuti per radar (5), ARPAE e allerte (15), aria (60), modelli per zona (180) ed ensemble (360). Il pulsante di aggiornamento rispetta la cache condivisa. La frequenza dipende anche dalle pubblicazioni dei fornitori e dalle quote gratuite. GitHub Pages funziona autonomamente con gli snapshot delle Actions.
 
 Per un fork, adattare gli indirizzi in vercel.json e in questo documento prima del deploy. Il sito Pages rimane autonomo.
 

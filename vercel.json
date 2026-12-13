@@ -12,7 +12,21 @@
   "headers": [
     {
       "source": "/weather/:file",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
     }
+  ],
+  "functions": {
+    "api/live.py": {
+      "includeFiles": "{data/zones.json,scripts/*.py}",
+      "maxDuration": 45
+    }
+  },
+  "regions": [
+    "fra1"
   ]
 }

@@ -1095,3 +1095,53 @@ aside.closed button {
     bottom: calc(var(--bottom) + 100px);
   }
 }
+.status {
+  pointer-events: auto;
+}
+.status button {
+  font: inherit;
+}
+.status.outdated {
+  color: #ffdc91;
+}
+.status .refresh {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #10203955;
+}
+.status .refresh svg {
+  width: 16px;
+}
+.refresh[aria-busy="true"] svg {
+  animation: weatherCheck 1s linear infinite;
+}
+@keyframes weatherCheck {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.refresh-report {
+  position: fixed;
+  top: 82px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  width: max-content;
+  max-width: 90vw;
+  font-size: 12px;
+  z-index: 5;
+  pointer-events: none;
+}
+@media (max-width: 849px) {
+  .status {
+    top: 39px;
+  }
+  .status button {
+    gap: 6px;
+  }
+  .status .refresh {
+    height: 34px;
+    width: 34px;
+  }
+}

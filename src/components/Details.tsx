@@ -139,7 +139,8 @@ export function Details({
                 0,
                 Math.floor((Date.now() - Date.parse(data[k].updated)) / 6e4),
               ) +
-              " min fa"
+              " min fa · " +
+              (data[k].origin || "GitHub Pages")
             : "non disponibile"}
         </p>
       ))}

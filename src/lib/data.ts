@@ -18,7 +18,12 @@ export function nearest(x: number, z: number) {
   return index;
 }
 export async function read(file: string) {
-  const r = await fetch("./" + file + ".gz", { cache: "no-cache" });
+  const r = await fetch("./" + file + ".gz", {
+    cache: "no-cache",
+    signal: file.startsWith("weather/")
+      ? AbortSignal.timeout(10000)
+      : undefined,
+  });
   if (!r.ok || !r.body) throw Error(file);
   const b = await r.blob();
   return new Response(

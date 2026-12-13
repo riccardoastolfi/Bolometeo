@@ -6,9 +6,9 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 out = Path("public/weather")
-out.mkdir(exist_ok=True)
+
 now = datetime.now(timezone.utc).replace(microsecond=0)
-zones = json.load(open("data/zones.json"))
+zones = json.loads((Path(__file__).resolve().parents[1]/"data/zones.json").read_text())
 models = {
     "ICON-2I": "italia_meteo_arpae_icon_2i",
     "IFS": "ecmwf_ifs",
@@ -54,6 +54,7 @@ def save(name, data):
         separators=(",", ":"),
         ensure_ascii=False,
     ).encode()
+    out.mkdir(exist_ok=True)
     (out / (name + ".json.gz")).write_bytes(gzip.compress(raw, mtime=0))
     print(name, len(raw), flush=True)
 
@@ -70,8 +71,8 @@ def getpoint(indices):
     }
 
 
-def forecast():
-    for ids in [[0], list(range(1, 9)), list(range(9, 16))]:
+def forecast(zone=None, *, fetch=fetch, save=save):
+    for ids in ([[zone]] if zone is not None else [[0], list(range(1, 9)), list(range(9, 16))]):
         chosen = (
             models
             if ids == [0]
@@ -106,7 +107,7 @@ def forecast():
             save("models" + str(i), rows)
 
 
-def ensemble():
+def ensemble(*, fetch=fetch, save=save):
     h = json.loads(
         fetch(
             "https://ensemble-api.open-meteo.com/v1/ensemble",
@@ -132,7 +133,7 @@ def ensemble():
     save("ens", d)
 
 
-def observations(month=None):
+def observations(month=None, *, fetch=fetch, save=save):
     stations = {}
     base = "https://dati-simc.arpae.it/opendata/osservati/meteo/"
     if month:
@@ -190,7 +191,7 @@ def observations(month=None):
     save("arpa-" + month if month else "arpa", stations)
 
 
-def air():
+def air(*, fetch=fetch, save=save):
     h = json.loads(
         fetch(
             "https://air-quality-api.open-meteo.com/v1/air-quality",
@@ -267,7 +268,7 @@ def met():
     )
 
 
-def alerts():
+def alerts(*, fetch=fetch, save=save):
     a = json.loads(
         fetch(
             "https://allertameteo.regione.emilia-romagna.it/o/api/allerta/get-stato-allerta"

@@ -1,7 +1,10 @@
 """ARPAE ZLR, campionamento metrico centrato su Piazza Maggiore."""
 
 import re, io
-from weather import fetch, now, timedelta, save, load, datetime, timezone
+if __package__:
+    from .weather import fetch, now, timedelta, save, load, datetime, timezone
+else:
+    from weather import fetch, now, timedelta, save, load, datetime, timezone
 import h5py, pyproj, numpy as np
 
 
@@ -65,7 +68,7 @@ def motion(frames):
         return np.mean(steps, axis=0).tolist()
 
 
-def update():
+def update(*, now=now, fetch=fetch, save=save, load=load):
     previous = {f["time"]: f for f in load("radar").get("data", {}).get("frames", [])}
     files = {}
     for day in [now, now - timedelta(days=1)]:

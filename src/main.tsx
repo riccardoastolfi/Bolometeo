@@ -19,6 +19,7 @@ import {
   Wind,
   CloudRain,
   LocateFixed,
+  RefreshCw,
   CalendarDays,
   X,
   ArrowUp,
@@ -115,32 +116,63 @@ function App() {
       window.removeEventListener("keydown", key);
     };
   }, []);
+  const manual = useRef(() => {});
+  const [busy, working] = useState(false);
+  const [checkedAt, checkedTime] = useState(0);
+  const [minute, tick] = useState(Date.now());
   useEffect(() => {
-    let active = true;
-    let checked = 0;
-    function reload() {
-      if (document.hidden || Date.now() - checked < 60000) return;
-      checked = Date.now();
-      collect(area)
-        .then((r) => {
-          if (active) {
-            storeGrid(undefined);
+    let active = true,
+      checking = false,
+      last = 0;
+    async function reload(force = false) {
+      if (checking || document.hidden || (!force && Date.now() - last < 60000))
+        return;
+      checking = true;
+      working(true);
+      last = Date.now();
+      try {
+        await collect(
+          area,
+          (r) => {
+            if (!active) return;
             setData({ ...r, area });
             time(Date.now());
+            tick(Date.now());
             err(false);
-          }
-        })
-        .catch(() => active && err(true));
+          },
+          force,
+        );
+        if (active) {
+          storeGrid(undefined);
+          if (force) checkedTime(Date.now());
+        }
+      } catch {
+        if (active) err(true);
+      } finally {
+        checking = false;
+        if (active) working(false);
+      }
     }
-    reload();
-    const t = setInterval(reload, 900000);
-    document.addEventListener("visibilitychange", reload);
+    manual.current = () => void reload(true);
+    const resume = () => void reload();
+    resume();
+    const timer = setInterval(resume, 300000);
+    const clockTimer = setInterval(() => tick(Date.now()), 60000);
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("online", resume);
     return () => {
       active = false;
-      document.removeEventListener("visibilitychange", reload);
-      clearInterval(t);
+      clearInterval(timer);
+      clearInterval(clockTimer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", resume);
     };
   }, [area]);
+  useEffect(() => {
+    if (!checkedAt) return;
+    const t = setTimeout(() => checkedTime(0), 4000);
+    return () => clearTimeout(t);
+  }, [checkedAt]);
   const series = useMemo(
     () => data && timeline(data, data.area, now),
     [data, now],
@@ -233,8 +265,10 @@ function App() {
         <div id="map" ref={box} />
         <div className="load">
           {error ? (
-            <button onClick={() => go(0)}>
-              Zona non disponibile · Torna al centro
+            <button onClick={() => (area ? go(0) : manual.current())}>
+              {area
+                ? "Zona non disponibile · Torna al centro"
+                : "Dati non disponibili · Riprova"}
             </button>
           ) : (
             "BOLOMETEO"
@@ -245,12 +279,22 @@ function App() {
   const { list, start, rows } = series;
   const archive = Math.abs(series.current - now) > 3600000;
   const day = days(rows).find((a) => date(a.noon.d) === date(d));
-  const stale =
-    Math.abs(now - Date.parse(data.models.updated)) > 12 * 36e5 || error;
   const observed =
-    !stale &&
+    !archive &&
     series.site &&
-    Math.abs(now - Date.parse(series.site.key)) < 5400000;
+    Math.abs(minute - Date.parse(series.site.key)) < 5400000;
+  const sourceTime = observed ? series.site!.key : data.models.updated;
+  const age = Math.max(
+    0,
+    Math.floor((minute - Date.parse(sourceTime)) / 60000),
+  );
+  const stale =
+    archive ||
+    error ||
+    Math.abs(minute - Date.parse(data.models.updated)) > 12 * 36e5 ||
+    !data.arpa ||
+    minute - Date.parse(data.arpa.updated) > 5400000 ||
+    (observed && age > 45);
   const warning = data.alerts?.data?.C2?.split(",").some((s: string) =>
     /yellow|orange|red/.test(s),
   );
@@ -334,13 +378,44 @@ function App() {
               </svg>
               BOLO<span>METEO</span>
             </div>
-            <button className="status" onClick={() => open(details)}>
-              <i className={stale ? "old" : ""} />
-              {stale ? "Archivio" : observed ? "ARPAE" : "Modelli"}
-              <span>
-                {stamp(observed ? series.site!.key : data.models.updated)}
-              </span>
-            </button>
+            <div className={"status" + (stale ? " outdated" : "")}>
+              <button onClick={() => open(details)} title={stamp(sourceTime)}>
+                <i className={stale ? "old" : ""} />
+                {archive
+                  ? "Archivio"
+                  : stale
+                    ? "Dati datati"
+                    : observed
+                      ? "ARPAE"
+                      : "Modelli"}
+                <span>
+                  {clock(new Date(sourceTime))} ·{" "}
+                  {age < 1
+                    ? "ora"
+                    : age < 60
+                      ? age + " min fa"
+                      : Math.floor(age / 60) + " h fa"}
+                </span>
+              </button>
+              <button
+                className="refresh"
+                aria-label="Aggiorna dati meteo"
+                title="Aggiorna dati meteo"
+                aria-busy={busy}
+                disabled={busy}
+                onClick={() => manual.current()}
+              >
+                <RefreshCw />
+              </button>
+            </div>
+            {!!checkedAt && (
+              <div className="refresh-report glass" role="status">
+                {navigator.onLine
+                  ? "Controllo completato"
+                  : "Offline · dati salvati"}{" "}
+                · {observed ? "Misura" : "Modelli"} {stamp(sourceTime)}
+              </div>
+            )}
             <nav>
               <button
                 className="glass level"
